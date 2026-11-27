@@ -32,13 +32,6 @@ export default [
 		},
 	},
 	{
-		ignores: [
-			'node_modules/**',
-			'dist/**',
-			'build/**',
-			'coverage/**',
-			'package.json',
-			'package-lock.json',
-		],
+		ignores: ['node_modules/**', 'dist/**', 'build/**', 'coverage/**', 'package.json', 'package-lock.json'],
 	},
 ];

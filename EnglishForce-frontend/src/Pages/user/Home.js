@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Typography, Container, Box, Button } from '@mui/material';
+import { Typography, Container, Box, Button, Chip, Stack, Paper } from '@mui/material';
 import RocketLaunchIcon from '@mui/icons-material/RocketLaunch';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import axiosInstance from '../../Api/axiosInstance';
 import CourseCard from '../../Components/user/CourseCard';
 import { HomeFeatures } from '../../Components/user/HomeFeatures';
@@ -17,19 +18,21 @@ const testimonials = [
 	{
 		name: 'Anna Nguyen',
 		avatar: 'https://randomuser.me/api/portraits/women/44.jpg',
-		feedback: 'This platform has truly transformed the way I learn English. Highly recommended!',
+		feedbackKey: 'home.testimonials.feedback1',
 	},
 	{
 		name: 'John Tran',
 		avatar: 'https://randomuser.me/api/portraits/men/46.jpg',
-		feedback: 'The interactive lessons and engaging content keep me motivated every day!',
+		feedbackKey: 'home.testimonials.feedback2',
 	},
 	{
 		name: 'Lisa Pham',
 		avatar: 'https://randomuser.me/api/portraits/women/65.jpg',
-		feedback: 'Excellent platform! The course structure is well organized and easy to follow.',
+		feedbackKey: 'home.testimonials.feedback3',
 	},
 ];
+
+const highlights = ['skills', 'exams', 'ai', 'languages'];
 
 const HomePage = () => {
 	const [courses, setCourses] = useState([]);
@@ -76,7 +79,7 @@ const HomePage = () => {
 		<div style={{ overflowX: 'hidden' }}>
 			<Box
 				sx={{
-					height: '100vh', // full viewport height
+					minHeight: { xs: '85vh', md: '100vh' }, // full viewport height on desktop
 					width: '100%',
 					position: 'relative',
 					backgroundImage: `url('background.jpg')`,
@@ -95,7 +98,7 @@ const HomePage = () => {
 					sx={{
 						position: 'absolute',
 						inset: 0,
-						bgcolor: 'rgba(0,0,0,0.5)',
+						background: 'linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(13,27,62,0.7) 100%)',
 						zIndex: 1,
 					}}
 				/>
@@ -110,41 +113,112 @@ const HomePage = () => {
 						px: 3,
 					}}
 				>
-					<RocketLaunchIcon sx={{ fontSize: 60, color: '#90caf9', mb: 2 }} />
-					<Typography variant="h2" fontWeight={800} gutterBottom sx={{ textShadow: '0 0 10px #1976d2' }}>
+					<Chip
+						icon={<RocketLaunchIcon sx={{ color: '#90caf9 !important' }} />}
+						label={t('home.hero.badge')}
+						sx={{
+							mb: 3,
+							color: 'white',
+							fontWeight: 600,
+							bgcolor: 'rgba(255,255,255,0.12)',
+							border: '1px solid rgba(255,255,255,0.3)',
+							backdropFilter: 'blur(6px)',
+						}}
+					/>
+					<Typography
+						variant="h2"
+						fontWeight={800}
+						gutterBottom
+						sx={{ textShadow: '0 0 10px #1976d2', fontSize: { xs: '2.2rem', md: '3.75rem' } }}
+					>
 						{t('common.welcome')}
 					</Typography>
-					<Typography variant="h6" sx={{ mb: 4, maxWidth: 700, margin: 'auto' }}>
+					<Typography variant="h6" sx={{ maxWidth: 700, mx: 'auto', mb: 4, opacity: 0.92 }}>
 						{t('common.description')}
 					</Typography>
-					<Button
-						component={Link}
-						to="/programs"
-						variant="contained"
-						size="large"
-						sx={{
-							px: 5,
-							py: 1.5,
-							mt: 1,
-							fontWeight: 700,
-							fontSize: '1.1rem',
-							background: 'linear-gradient(to right, #1976d2, #64b5f6)',
-							boxShadow: '0 0 15px #1976d2',
-							'&:hover': {
-								background: 'linear-gradient(to right, #1565c0, #2196f3)',
-							},
-						}}
-					>
-						Get Started
-					</Button>
+					<Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} justifyContent="center">
+						<Button
+							component={Link}
+							to="/programs"
+							variant="contained"
+							size="large"
+							sx={{
+								px: 5,
+								py: 1.5,
+								fontWeight: 700,
+								fontSize: '1.1rem',
+								background: 'linear-gradient(to right, #1976d2, #64b5f6)',
+								boxShadow: '0 0 15px #1976d2',
+								transition: 'transform 0.2s',
+								'&:hover': {
+									background: 'linear-gradient(to right, #1565c0, #2196f3)',
+									transform: 'translateY(-2px)',
+								},
+							}}
+						>
+							{t('home.hero.primaryCta')}
+						</Button>
+						<Button
+							component={Link}
+							to="/courses"
+							variant="outlined"
+							size="large"
+							sx={{
+								px: 5,
+								py: 1.5,
+								fontWeight: 700,
+								fontSize: '1.1rem',
+								color: 'white',
+								borderColor: 'rgba(255,255,255,0.6)',
+								'&:hover': { borderColor: 'white', bgcolor: 'rgba(255,255,255,0.1)' },
+							}}
+						>
+							{t('home.hero.secondaryCta')}
+						</Button>
+					</Stack>
 				</Container>
 			</Box>
+
+			{/* Highlights strip overlapping the hero */}
+			<Container sx={{ position: 'relative', zIndex: 3, mt: { xs: -4, md: -6 } }}>
+				<Paper
+					elevation={6}
+					sx={{
+						borderRadius: 3,
+						py: 3,
+						px: 2,
+						display: 'grid',
+						gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' },
+						gap: 2,
+						textAlign: 'center',
+					}}
+				>
+					{highlights.map(key => (
+						<Box key={key}>
+							<Typography
+								variant="h4"
+								fontWeight={800}
+								sx={{
+									background: 'linear-gradient(to right, #1976d2, #7e57c2)',
+									WebkitBackgroundClip: 'text',
+									WebkitTextFillColor: 'transparent',
+								}}
+							>
+								{t(`home.highlights.${key}Value`)}
+							</Typography>
+							<Typography variant="body2" color="text.secondary">
+								{t(`home.highlights.${key}`)}
+							</Typography>
+						</Box>
+					))}
+				</Paper>
+			</Container>
 
 			<HomeFeatures />
 
 			{/* Courses Carousel Section */}
 			<Container sx={{ py: 6 }}>
-				<GradientTitle>Popular Courses</GradientTitle>
+				<GradientTitle>{t('home.courses.title')}</GradientTitle>
 				{courses.length > 0 ? (
 					<Slider {...sliderSettings}>
 						{courses.map((course, index) => (
@@ -155,15 +229,45 @@ const HomePage = () => {
 					</Slider>
 				) : (
 					<Typography variant="body1" color="textSecondary">
-						No courses available at the moment.
+						{t('home.courses.empty')}
 					</Typography>
 				)}
+				<Box textAlign="center" mt={7}>
+					<Button
+						component={Link}
+						to="/courses"
+						variant="contained"
+						size="large"
+						endIcon={<ArrowForwardIcon className="arrow" />}
+						sx={{
+							px: 5,
+							py: 1.4,
+							borderRadius: 999,
+							textTransform: 'none',
+							fontWeight: 700,
+							fontSize: '1rem',
+							color: 'white',
+							background: 'linear-gradient(to right, #1976d2, #7e57c2)',
+							boxShadow: '0 6px 20px rgba(25, 118, 210, 0.35)',
+							transition: 'transform 0.2s, box-shadow 0.2s',
+							'& .arrow': { transition: 'transform 0.2s' },
+							'&:hover': {
+								background: 'linear-gradient(to right, #1565c0, #6a45b5)',
+								boxShadow: '0 10px 26px rgba(25, 118, 210, 0.45)',
+								transform: 'translateY(-2px)',
+								'& .arrow': { transform: 'translateX(4px)' },
+							},
+						}}
+					>
+						{t('home.courses.viewAll')}
+					</Button>
+				</Box>
 			</Container>
 
 			<Container sx={{ py: 6 }}>
-				<GradientTitle>What Our Learners Say</GradientTitle>
+				<GradientTitle>{t('home.testimonials.title')}</GradientTitle>
 				<Slider {...sliderSettings}>
-					{testimonials.map((t, idx) => (
+					{testimonials.map((item, idx) => (
 						<Box key={idx} sx={{ px: 2 }}>
 							<Box
 								sx={{
@@ -174,6 +278,9 @@ const HomePage = () => {
 									bgcolor: 'background.paper',
 									borderTop: '3px solid #1976d2',
 									borderBottom: '3px solid #1976d2',
+									height: '100%',
+									transition: 'transform 0.3s',
+									'&:hover': { transform: 'translateY(-4px)' },
 								}}
 							>
 								<Box
@@ -184,8 +291,8 @@ const HomePage = () => {
 									}}
 								>
 									<img
-										src={t.avatar}
-										alt={t.name}
+										src={item.avatar}
+										alt={item.name}
 										style={{
 											width: 80,
 											height: 80,
@@ -195,10 +302,10 @@ const HomePage = () => {
 									/>
 								</Box>
 								<Typography variant="body1" sx={{ fontStyle: 'italic', mb: 2 }}>
-									"{t.feedback}"
+									"{t(item.feedbackKey)}"
 								</Typography>
 								<Typography variant="subtitle1" fontWeight={600}>
-									— {t.name}
+									— {item.name}
 								</Typography>
 							</Box>
 						</Box>

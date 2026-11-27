@@ -59,9 +59,6 @@ English Force provides a comprehensive English course management system, includi
 - Authentication and authorization based on JWT tokens and user roles (admin, user).
 - A FastAPI service running machine learning models for a retrieval-based chatbot and a hybrid recommendation system, which provide intelligent interactions and personalized course suggestions.
 
-
-
-
 ## Screenshots
 
 Below are some screenshots of **English Force**:
@@ -69,31 +66,33 @@ Below are some screenshots of **English Force**:
 ### Home Page
 
 | ![Home Page](EnglishForce-general/EnglishForce-Docs/Demo/main1.png) | ![Home Page 2](EnglishForce-general/EnglishForce-Docs/Demo/main2.png) |
-|---|---|
+| ------------------------------------------------------------------- | --------------------------------------------------------------------- |
 
 ### Test Pages
+
 | ![Test Page](EnglishForce-general/EnglishForce-Docs/Demo/test1.png) | ![Test Page](EnglishForce-general/EnglishForce-Docs/Demo/test2.png) |
-|---|---|
+| ------------------------------------------------------------------- | ------------------------------------------------------------------- |
 
 ### Course Pages
+
 | ![Test Page](EnglishForce-general/EnglishForce-Docs/Demo/course1.png) | ![Payment](EnglishForce-general/EnglishForce-Docs/Demo/course2.png) |
-|---|---|
+| --------------------------------------------------------------------- | ------------------------------------------------------------------- |
 
 ### Chatbot
-![Chatbot](EnglishForce-general/EnglishForce-Docs/Demo/chatbot1.png)
 
+![Chatbot](EnglishForce-general/EnglishForce-Docs/Demo/chatbot1.png)
 
 ---
 
-
 ## How to Run
 
-> **Note:**  **create `.env` file from `env_example.txt`** for each service (FE, BE, AI)
+> **Note:** **create `.env` file from `env_example.txt`** for each service (FE, BE, AI)
 
 ### 1. Run with Docker
 
 - Install Docker and Docker Compose
 - From the project root directory, run:
+
 ```
 docker-compose up -d
 ```
@@ -103,73 +102,78 @@ docker-compose up -d
 #### Backend (Node.js + PostgreSQL)
 
 1. Clone repository and install dependencies:
-   ```bash
-   git clone https://github.com/flow-of-water/english-force.git
-   cd EnglishForce/EnglishForce-backend
-   npm install
+    ```bash
+    git clone https://github.com/flow-of-water/english-force.git
+    cd EnglishForce/EnglishForce-backend
+    npm install
     ```
 2. Set up PostgreSQL:
 
-   Create a database named englishforce 
+    Create a database named englishforce
 
 3. Run migrations & seeds
 
-   If you need sample data, run the seeds.
-   - Apply all seeds (in EnglishForce-backend folder):
-   ```
-     npx sequelize-cli db:seed:all
-   ```
-   - Undo all seeds:
-   ```
-   npx sequelize-cli db:seed:undo:all
-   ```
+    If you need sample data, run the seeds.
+    - Apply all seeds (in EnglishForce-backend folder):
 
-   Login account (after seeding): username: `admin` / password: `Admin@123`
+    ```
+      npx sequelize-cli db:seed:all
+    ```
 
+    - Undo all seeds:
+
+    ```
+    npx sequelize-cli db:seed:undo:all
+    ```
+
+    Login account (after seeding): username: `admin` / password: `Admin@123`
 
 4. Start the backend:
-   ```
-   nodemon server.js
-   ```
-   Or 
-   ```
-   node server.js
-   ```
+    ```
+    nodemon server.js
+    ```
+    Or
+    ```
+    node server.js
+    ```
 
 #### Frontend (React)
 
 1. Open another terminal:
-   ```
-   cd EnglishForce/EnglishForce-frontend
-   npm install
-   ```
+    ```
+    cd EnglishForce/EnglishForce-frontend
+    npm install
+    ```
 2. Start the frontend:
-   ```
-   npm start
-   ```
+    ```
+    npm start
+    ```
 3. If run on production, npm run build and set up nginx
 
-#### AI Service (FastAPI)  [Optional]
+#### AI Service (FastAPI) [Optional]
 
 1. Open another terminal:
-   ```
-   cd EnglishForce/EnglishForce-AI/AIServer
-   pip install -r requirements.txt
-   ```
+    ```
+    cd EnglishForce/EnglishForce-AI/AIServer
+    pip install -r requirements.txt
+    ```
 2. Run the server:
-   ```
-   python server.py
-   ```
+    ```
+    python server.py
+    ```
+
 #### Database Seeding
+
 1. Seed all
-   ```
-   npx sequelize-cli db:seed:all
-   ```
+
+    ```
+    npx sequelize-cli db:seed:all
+    ```
 
 2. Undo all seeds
-   ```
-   npx sequelize-cli db:seed:undo:all
-   ```
+    ```
+    npx sequelize-cli db:seed:undo:all
+    ```
 
 ---
 

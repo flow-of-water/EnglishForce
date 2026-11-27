@@ -115,7 +115,7 @@ const HeroSection = () => {
 									},
 								}}
 							>
-								Explore Courses
+								{t('home.hero.secondaryCta')}
 							</Button>
 							<Button
 								component={Link}
@@ -134,7 +134,7 @@ const HeroSection = () => {
 									},
 								}}
 							>
-								Simulate Exam
+								{t('home.paths.examCta')}
 							</Button>
 						</Stack>
 					</Box>
@@ -147,39 +147,39 @@ const HeroSection = () => {
 const features = [
 	{
 		icon: <PsychologyAltIcon sx={{ fontSize: 40, color: 'primary.main' }} />,
-		title: 'AI-Powered Learning',
-		description: 'Smart chatbot and personalized recommendations based on your progress.',
+		titleKey: 'home.why.aiTitle',
+		descKey: 'home.why.aiDesc',
 	},
 	{
 		icon: <AutoStoriesIcon sx={{ fontSize: 40, color: 'warning.main' }} />,
-		title: 'Free English Program',
-		description: 'A structured program to improve all 4 skills: listening, speaking, reading, and writing.',
+		titleKey: 'home.why.programTitle',
+		descKey: 'home.why.programDesc',
 	},
 	{
 		icon: <QuizIcon sx={{ fontSize: 40, color: 'secondary.main' }} />,
-		title: 'Exam Simulations',
-		description: 'Practice with mock tests that mimic actual TOEIC exams.',
+		titleKey: 'home.why.examTitle',
+		descKey: 'home.why.examDesc',
 	},
 	{
 		icon: <SchoolIcon sx={{ fontSize: 40, color: 'success.main' }} />,
-		title: 'Video-based Courses',
-		description: 'Learn with engaging videos. No quizzes – just watch and absorb knowledge!',
+		titleKey: 'home.why.courseTitle',
+		descKey: 'home.why.courseDesc',
 	},
 ];
 
 const WhyUsSection = () => {
+	const { t } = useTranslation();
 	return (
 		<Box sx={{ backgroundColor: '#ffffff', py: 10 }}>
 			<Container maxWidth="lg">
-				<GradientTitle>Why Choose EnglishForce?</GradientTitle>
+				<GradientTitle>{t('home.why.title')}</GradientTitle>
 				<Typography
 					variant="h6"
 					align="center"
 					color="text.secondary"
 					sx={{ mb: 6, maxWidth: 700, mx: 'auto' }}
 				>
-					We blend smart technology and proven methods to deliver an online learning experience that feels
-					personal, structured, and effective.
+					{t('home.why.subtitle')}
 				</Typography>
 
 				<Grid container spacing={4}>
@@ -193,7 +193,7 @@ const WhyUsSection = () => {
 									background: '#ffffff',
 									borderRadius: 3,
 									border: '2px solid transparent',
-									backgroundImage: `linear-gradient(#ffffff, #ffffff), 
+									backgroundImage: `linear-gradient(#ffffff, #ffffff),
                                     linear-gradient(135deg, #1976d2, #7e57c2)`,
 									backgroundOrigin: 'border-box',
 									backgroundClip: 'padding-box, border-box',
@@ -211,10 +211,10 @@ const WhyUsSection = () => {
 							>
 								<Box>{feature.icon}</Box>
 								<Typography variant="h6" fontWeight={700} sx={{ my: 2 }}>
-									{feature.title}
+									{t(feature.titleKey)}
 								</Typography>
 								<Typography variant="body2" color="text.secondary">
-									{feature.description}
+									{t(feature.descKey)}
 								</Typography>
 							</Paper>
 						</Grid>
