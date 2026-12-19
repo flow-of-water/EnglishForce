@@ -18,7 +18,7 @@ RUN python -m nltk.downloader -d /usr/local/share/nltk_data wordnet omw-1.4 punk
 COPY . .
 
 ENV PYTHONUNBUFFERED=1
-EXPOSE 8000
+EXPOSE 8000 50051
 
 # Bạn đang chạy: python server.py
 CMD ["python", "server.py"]

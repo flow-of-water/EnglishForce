@@ -3,7 +3,7 @@ from pydantic import BaseModel
 from typing import List, Optional, Union
 from datetime import datetime
 import logging
-from config import DATABASE_URL, HOST, PORT
+from config import DATABASE_URL, HOST, PORT, GRPC_PORT
 
 import os
 import warnings
@@ -23,6 +23,7 @@ warnings.filterwarnings("ignore", category=UserWarning, module="sklearn")
 from chatbot.chatbot_utils import chatbot_response
 from recommended_system.enhanced_recommendation import EnhancedRecommendationSystem
 from recommended_system.training_pipeline import TrainingPipeline
+from grpc_server import start_grpc_server
 
 # Initialize FastAPI app
 app = FastAPI(
@@ -52,7 +53,7 @@ def read_root():
 
 class Message(BaseModel):
     msg: str
-    userId: Union[str, int]  
+    userId: Union[str, int]
 
 class RecommendationRequest(BaseModel):
     user_id: int
@@ -98,33 +99,54 @@ def get_course_recommendations(request: RecommendationRequest):
 def reload_model():
     """Train and reload the recommendation model using existing scripts"""
     try:
-        # Step 1: Run complete training pipeline using existing scripts
-        logging.info("Starting model training using existing scripts...")
-        training_result = training_pipeline.train_and_save_model()
-        
-        if not training_result["success"]:
-            raise HTTPException(status_code=500, detail=training_result["message"])
-        
-        # Step 2: Force reload the newly trained model
-        logging.info("Reloading the newly trained model...")
-        reload_result = recommendation_system.model_manager.force_reload_model()
-        
-        if not reload_result["success"]:
-            raise HTTPException(status_code=500, detail=reload_result["message"])
-        
-        # Step 3: Return combined results
-        return {
-            "success": True,
-            "message": "Model trained and reloaded successfully using existing scripts",
-            "training_info": training_result,
-            "reload_info": reload_result
-        }
-        
-    except HTTPException:
-        raise
+        return train_and_reload_model()
+    except RuntimeError as e:
+        raise HTTPException(status_code=500, detail=str(e))
     except Exception as e:
         logging.error(f"Model training and reload error: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Error training and reloading model: {str(e)}")
+
+def train_and_reload_model():
+    # Step 1: Run complete training pipeline using existing scripts
+    logging.info("Starting model training using existing scripts...")
+    training_result = training_pipeline.train_and_save_model()
+
+    if not training_result["success"]:
+        raise RuntimeError(training_result["message"])
+
+    # Step 2: Force reload the newly trained model
+    logging.info("Reloading the newly trained model...")
+    reload_result = recommendation_system.model_manager.force_reload_model()
+
+    if not reload_result["success"]:
+        raise RuntimeError(reload_result["message"])
+
+    # Step 3: Return combined results
+    return {
+        "success": True,
+        "message": "Model trained and reloaded successfully using existing scripts",
+        "training_info": training_result,
+        "reload_info": reload_result
+    }
+
+# gRPC server chạy song song với REST, trong cùng tiến trình
+grpc_instance = None
+
+@app.on_event("startup")
+def start_grpc():
+    global grpc_instance
+    grpc_instance = start_grpc_server(
+        f"{HOST}:{GRPC_PORT}",
+        # Dùng chung executor với REST để giữ nguyên giới hạn xử lý chatbot
+        chat=lambda msg, user_id: executor.submit(chatbot_response, msg, user_id).result(),
+        recommend=lambda user_id, k: recommendation_system.get_enhanced_recommendations(user_id=user_id, k=k),
+        reload_model=train_and_reload_model,
+    )
+
+@app.on_event("shutdown")
+def stop_grpc():
+    if grpc_instance:
+        grpc_instance.stop(grace=5)
 
 import uvicorn
 from uvicorn.config import Config

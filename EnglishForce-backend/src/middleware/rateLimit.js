@@ -1,6 +1,6 @@
 import rateLimit from 'express-rate-limit';
 
-export default function createRateLimiter(maxRequest = 500, windowMs = 60 * 1000) {
+export default function createRateLimiter(maxRequest = 5000, windowMs = 60 * 1000) {
 	return rateLimit({
 		windowMs,
 		max: maxRequest,

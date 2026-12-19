@@ -5,9 +5,8 @@ import {
 	getTopRatedCourses,
 	mappingRecommendList,
 } from '../services/course/course.service.js';
-import axios from 'axios';
+import * as aiClient from '../services/ai/aiClient.js';
 
-const FASTAPI_CHATBOT_URL = process.env.FASTAPI_CHATBOT_URL;
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 
 const client = new GoogleGenerativeAI(GEMINI_API_KEY);
@@ -105,7 +104,7 @@ Respond ONLY with "1" or "0".
 };
 
 //
-// AI Backend API (FastAPI)
+// AI Backend API (FastAPI), gọi qua REST hoặc gRPC tùy AI_TRANSFER_METHOD
 //
 // API call My chatbot (FastAPI server)
 export const myChatbotController = async (req, res) => {
@@ -116,11 +115,11 @@ export const myChatbotController = async (req, res) => {
 
 		// console.log("📤 Sending to chatbot:", { prompt, userId });
 
-		const response = await axios.post(`${FASTAPI_CHATBOT_URL}/chat`, { msg: prompt, userId });
+		const data = await aiClient.chat({ msg: prompt, userId });
 
-		// console.log("📥 Chatbot response:", response.data);
+		// console.log("📥 Chatbot response:", data);
 
-		res.status(200).json(response.data.response);
+		res.status(200).json(data.response);
 	} catch (error) {
 		console.error('FastAPI chatbot error:', error.message);
 		res.status(500).json({ error: 'Chatbot API error', details: error.message });
@@ -139,12 +138,9 @@ export const getCourseRecommendations = async (req, res) => {
 	const { n_recommendations = 5 } = req.body;
 
 	try {
-		const response = await axios.post(`${FASTAPI_CHATBOT_URL}/recommendations`, {
-			user_id,
-			n_recommendations,
-		});
-		console.log(response.data);
-		let recommendedCourseIds = response.data.recommendations.map(item => item.course_id);
+		const data = await aiClient.getRecommendations({ user_id, n_recommendations });
+		console.log(data);
+		let recommendedCourseIds = data.recommendations.map(item => item.course_id);
 		const detailedCourses = await mappingRecommendList(recommendedCourseIds, user_id ?? -1);
 
 		return res.status(200).json({ recommendations: detailedCourses });
@@ -166,8 +162,8 @@ export const getCourseRecommendations = async (req, res) => {
 // Reload Recommend system
 export const reloadRecommendationModel = async (req, res) => {
 	try {
-		const response = await axios.post(`${FASTAPI_CHATBOT_URL}/reload-model`); // URL FastAPI
-		res.status(200).json({ success: true, message: 'Model reloaded', detail: response.data });
+		const detail = await aiClient.reloadModel();
+		res.status(200).json({ success: true, message: 'Model reloaded', detail });
 	} catch (error) {
 		console.error('❌ Error calling FastAPI:', error.message);
 		res.status(500).json({
