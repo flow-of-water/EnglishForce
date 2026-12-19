@@ -371,6 +371,15 @@ Kết quả:
 => Từ 3.5 phút xuống 5s
 (N+1 Problem)
 
+#6.4 Implement gRPC for better latency (In AI server)
+Lod test: Peak 100 CCU, duration 2m (Full local env)
+Before (rest): 
+- POST	/api/AI/chatbot	678 Requests,	2 Failure, Average 5798.4ms, P95 9000ms
+- POST	/api/AI/recommendations	686 Requests, 1 Failure, Average 1708.21ms, P95 3100ms
+After (gRPC):
+- POST	/api/AI/chatbot	700 Requests,	0 Failure, Average 5515ms, P95 7700ms
+- POST	/api/AI/recommendations	703 Requests,	0 Failure, Average 1838.81ms, P95 3900ms
+
 
 ###7 Bug
 

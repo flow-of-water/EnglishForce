@@ -1,0 +1,51 @@
+// Hợp đồng gRPC giữa backend và AI server.
+// File này có 2 bản giống hệt nhau (mỗi service có Docker build context riêng):
+//   EnglishForce-backend/src/proto/ai_service.proto
+//   EnglishForce-AI/AIServer/proto/ai_service.proto
+// Sửa bản nào thì copy sang bản còn lại (có unit test kiểm tra ở backend).
+syntax = "proto3";
+
+package englishforce.ai.v1;
+
+service AiService {
+	rpc Chat(ChatRequest) returns (ChatResponse);
+	rpc GetRecommendations(RecommendationRequest) returns (RecommendationResponse);
+	rpc ReloadModel(ReloadModelRequest) returns (ReloadModelResponse);
+}
+
+message ChatRequest {
+	string msg = 1;
+	// Rỗng nếu người dùng chưa đăng nhập
+	string user_id = 2;
+}
+
+message ChatResponse {
+	string response = 1;
+}
+
+message RecommendationRequest {
+	int32 user_id = 1;
+	optional int32 n_recommendations = 2;
+}
+
+message Course {
+	int32 course_id = 1;
+	optional string name = 2;
+	optional string description = 3;
+	optional double price = 4;
+	optional double average_rating = 5;
+	optional double number_of_enrollments = 6;
+	optional double number_of_rating = 7;
+	optional string recommendation_source = 8;
+}
+
+message RecommendationResponse {
+	repeated Course recommendations = 1;
+}
+
+message ReloadModelRequest {}
+
+message ReloadModelResponse {
+	// Kết quả train/reload, cùng cấu trúc với response của REST /reload-model
+	string detail_json = 1;
+}

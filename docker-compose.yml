@@ -30,7 +30,7 @@ services:
       "--save", "",
       "--appendonly", "no"
     ]
-    mem_limit: 768m    # Giới hạn RAM container, hoạt động trong Compose thường, kill container nếu vượt ngưỡng 
+    mem_limit: 768m    # Giới hạn RAM container, hoạt động trong Compose thường, kill container nếu vượt ngưỡng
 
 
   backend:
@@ -54,8 +54,10 @@ services:
       DB_NAME: englishforce
       USE_REDIS: true
       FASTAPI_CHATBOT_URL: http://ai:8000
+      # AI_TRANSFER_METHOD (rest | grpc) đặt trong EnglishForce-backend/.env
+      AI_GRPC_ADDRESS: ai:50051
     volumes:
-      - ./EnglishForce-backend:/usr/src/app 
+      - ./EnglishForce-backend:/usr/src/app
       - /usr/src/app/node_modules
 
   frontend:
@@ -75,7 +77,7 @@ services:
     env_file:
       - ./EnglishForce-frontend/.env
     environment:
-      # ENV for reload 
+      # ENV for reload
       CHOKIDAR_USEPOLLING: "true"
       CHOKIDAR_INTERVAL: "500"   # optional
       WATCHPACK_POLLING: "true"
@@ -106,7 +108,7 @@ services:
       DB_USER: englishforce
       DB_PASSWORD: englishforce_password
       DB_NAME: englishforce
-      
+
 volumes:
   postgres_data:
   fe_node_modules:
